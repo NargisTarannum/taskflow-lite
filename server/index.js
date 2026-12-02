@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import taskRoutes from './routes/tasks.js';
 
 dotenv.config();
 
@@ -17,6 +19,13 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use('/api/tasks', taskRoutes);
+
+mongoose
+  .connect(process.env.MONGODB_URI)
+  .then(() => console.log(`MongoDB connected (database: ${mongoose.connection.name})`))
+  .catch((error) => console.error('MongoDB connection failed:', error.message));
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
